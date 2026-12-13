@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>GT Autonomy Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #17181a;
+      background: #f5f5f7;
+      --muted: #555961;
+      --line: #d9dce1;
+      --ink: #292b30;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fff 0, #f5f5f7 470px);
+    }
+    main { width: min(1060px, calc(100% - 36px)); margin: 0 auto; padding: 0 0 32px; }
+    .hero { text-align: center; padding: clamp(36px, 8vw, 100px) 0 clamp(26px, 5vw, 52px); }
+    h1 { margin: 0; font-size: clamp(2.1rem, 8vw, 5.35rem); line-height: 1.06; letter-spacing: -.066em; font-weight: 760; }
+    h2 { font-size: 1.05rem; margin: 0; letter-spacing: -.018em; }
+    p { margin: 0; line-height: 1.5; }
+    .title-toggle, .hero-question {
+      border: 0;
+      background: transparent;
+      min-height: 44px;
+      color: inherit;
+      box-shadow: none;
+    }
+    .title-toggle {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .12em;
+      padding: 0 0 .11em;
+      font: inherit;
+      letter-spacing: inherit;
+      line-height: inherit;
+    }
+    .title-text { transition: color 190ms ease; }
+    .title-toggle:hover:not(:disabled), .hero-question:hover:not(:disabled) { box-shadow: none; transform: none; }
+    .title-toggle:hover .title-text { color: #3c5269; }
+    .about {
+      max-width: 34rem;
+      margin: 2px auto 16px;
+      padding: 12px 16px;
+      border: 1px solid #e3e5e9;
+      border-radius: 13px;
+      background: #ffffffc9;
+      color: var(--muted);
+      font-size: .95rem;
+      animation: arrive 230ms ease-out both;
+    }
+    .hero-question {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 6px;
+      padding: 4px 10px 0;
+      gap: 14px;
+      color: #4b5058;
+    }
+    .question-text {
+      max-width: 29ch;
+      font-size: clamp(1.19rem, 3.2vw, 1.8rem);
+      line-height: 1.27;
+      letter-spacing: -.031em;
+      font-weight: 560;
+      text-wrap: balance;
+      transition: color 190ms ease;
+    }
+    .hero-question:hover .question-text { color: #1d2732; }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid #e3e5ea;
+      border-radius: 24px;
+      background: #e3e5ea;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 18px 56px #222a4210;
+    }
+    .panel { background: #fafafb; padding: clamp(16px, 3vw, 27px); min-width: 0; }
+    .chat { background: #fff; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+    .assistant-title { display: flex; gap: 10px; align-items: center; }
+    .assistant-icon {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      border-radius: 11px;
+      background: #eef0f3;
+      border: 1px solid #fff;
+      box-shadow: 0 3px 9px #254a501c;
+      color: var(--ink);
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+    .messages { display: grid; align-content: start; gap: 10px; margin: 16px 0; }
+    .message {
+      width: fit-content;
+      max-width: 92%;
+      border: 1px solid #fff;
+      border-radius: 15px 15px 15px 5px;
+      padding: 9px 13px;
+      background: #f3f4f6;
+      box-shadow: 0 4px 13px #26454e0b;
+      animation: arrive 230ms ease-out both;
+    }
+    .speaker { display: block; font-size: .79rem; font-weight: 710; color: var(--muted); margin-bottom: 3px; }
+    button {
+      max-width: 100%;
+      font: inherit;
+      font-size: .93rem;
+      font-weight: 680;
+      border: 1px solid #c8cbd1;
+      border-radius: 11px;
+      padding: 9px 13px;
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--ink);
+      background: #fff;
+      transition: background-color 160ms, box-shadow 160ms, transform 140ms;
+    }
+    button.primary { color: #fff; border-color: #222428; background: #222428; box-shadow: 0 3px 9px #20242a22; }
+    button.quiet { color: var(--muted); border-color: transparent; background: transparent; }
+    button:hover:not(:disabled) { box-shadow: 0 3px 12px #243d4129; transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:focus-visible, summary:focus-visible { outline: 2px solid #3367a1; outline-offset: 3px; }
+    button:disabled { cursor: default; opacity: .53; }
+    [hidden] { display: none !important; }
+    .permission, .result {
+      margin: 12px 0;
+      border: 1px solid #fff;
+      border-radius: 14px;
+      padding: 12px 13px;
+      background: #e9edf3;
+      color: #303e51;
+      transition: background-color 240ms, color 240ms;
+    }
+    .permission[data-state="approved"], .result[data-state="allowed"] { background: #e1eee6; color: #235540; }
+    .permission[data-state="revoked"], .result[data-state="blocked"] { background: #f1e7e5; color: #703b34; }
+    .permission strong, .result strong { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .permission strong::before, .result strong::before {
+      content: ""; flex: 0 0 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .8;
+    }
+    .permission p, .result p, .events { font-size: .92rem; }
+    .result { margin-bottom: 0; animation: arrive 230ms ease-out both; }
+    .events { list-style: none; padding: 0 0 0 13px; margin: 4px 0 0 4px; border-left: 1px solid #b9c3cf; color: var(--muted); line-height: 1.48; }
+    .events li { position: relative; }
+    .events li::before { content: ""; position: absolute; left: -17px; top: .48em; width: 7px; height: 7px; background: #637084; border-radius: 50%; }
+    .events li + li { margin-top: 8px; }
+    .events li:last-child { color: #243f46; font-weight: 680; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 690px) {
+      main { width: calc(100% - 24px); }
+      .workspace { grid-template-columns: 1fr; border-radius: 20px; }
+      .message { max-width: 96%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation-duration: 0s !important; transition-duration: 0s !important; }
+      button:hover:not(:disabled), button:active:not(:disabled) { transform: none; }
+    }
+
+    main { min-height: 100svh; }
+    .hero {
+      min-height: 92svh;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      padding: 40px 0;
+      animation: arrive 360ms ease-out both;
+    }
+    .hero.leaving { animation: depart 220ms ease-in both; }
+    .hero-question { display: grid; justify-items: center; }
+    .launch {
+      margin-top: clamp(30px, 7vh, 68px);
+      border-radius: 999px;
+      min-height: 50px;
+      padding-inline: 25px;
+    }
+    .intro-scene {
+      min-height: 90svh;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      padding: 24px;
+      animation: interlude 1400ms ease-in-out both;
+    }
+    .intro-scene p { max-width: 22ch; text-wrap: balance; font-size: clamp(1.7rem, 6vw, 3.8rem); font-weight: 690; letter-spacing: -.05em; }
+    @keyframes depart { to { opacity: 0; transform: translateY(-8px); } }
+    @keyframes interlude {
+      0% { opacity: 0; transform: translateY(10px); }
+      19%, 76% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+    .workspace {
+      grid-template-areas: "chat side" "controls side";
+      grid-template-rows: 1fr auto;
+      border-top: 0;
+      row-gap: 0;
+    }
+    .chat { grid-area: chat; }
+    .side { grid-area: side; }
+    .panel-head { min-height: 35px; }
+    .controls { grid-area: controls; background: #fff; padding: 0 clamp(16px, 3vw, 27px) clamp(16px, 3vw, 27px); }
+    .advance { border-radius: 999px; min-height: 48px; padding-inline: 21px; }
+    dialog {
+      width: min(460px, calc(100% - 32px));
+      max-height: 80vh;
+      padding: 0;
+      border: 1px solid #e3e5ea;
+      border-radius: 21px;
+      background: #fcfcfd;
+      color: #17181a;
+      box-shadow: 0 24px 80px #1a263740;
+    }
+    dialog[open] { animation: arrive 190ms ease-out both; }
+    dialog::backdrop { background: #20283450; backdrop-filter: blur(5px); }
+    .dialog-body { padding: clamp(16px, 4vw, 24px); }
+    .dialog-body .events { margin-top: 15px; }
+    @media (max-width: 690px) {
+      .workspace { grid-template-areas: "side" "chat" "controls"; grid-template-rows: auto auto auto; }
+      .controls { padding-top: 14px; }
+      .advance { width: 100%; }
+      .chat { padding-bottom: 8px; }
+    }
+    .intro-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      min-height: 100svh;
+      color: #f7f8fb;
+      background: #1c212c;
+    }
+    .demo {
+      width: min(720px, calc(100% - 32px));
+      --dialog-top: clamp(24px, 12vh, 105px);
+      max-height: calc(100dvh - var(--dialog-top) - 16px);
+      margin: var(--dialog-top) auto 16px;
+      border: 0;
+      background: transparent;
+      color: #f6f7fb;
+      box-shadow: none;
+    }
+    .demo[open] { animation-duration: 280ms; }
+    .demo::backdrop {
+      background: #141924df;
+      backdrop-filter: blur(9px);
+    }
+    .demo-body { padding: clamp(8px, 2.3vw, 22px); }
+    .demo .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "side" "chat" "controls";
+      grid-template-rows: auto;
+      gap: 14px;
+      width: min(100%, 560px);
+      margin-inline: auto;
+      overflow: visible;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    .demo .chat, .demo .controls {
+      background: transparent;
+      padding: 0;
+    }
+    .demo .chat { padding: 5px 0 0; }
+    .demo .controls { display: flex; justify-content: center; padding-top: 17px; }
+    .demo .messages {
+      margin: 2px 0 5px;
+      min-height: 166px;
+      place-items: center;
+      align-content: center;
+    }
+    .demo .message {
+      width: 100%;
+      max-width: none;
+      min-height: 0;
+      display: grid;
+      gap: 14px;
+      justify-self: center;
+      padding: 3px 14px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      animation: pop-in 320ms cubic-bezier(.22, .61, .36, 1) both;
+    }
+    .turn {
+      --bubble: #f9faff;
+      position: relative;
+      justify-self: start;
+      width: fit-content;
+      max-width: 88%;
+      padding: 12px 16px;
+      border-radius: 17px 17px 17px 5px;
+      color: #202737;
+      background: var(--bubble);
+      box-shadow: 0 6px 21px #090e1b45;
+    }
+    .turn::after {
+      content: "";
+      position: absolute;
+      bottom: 1px;
+      left: -9px;
+      width: 12px;
+      height: 12px;
+      background: var(--bubble);
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+    .turn.you {
+      --bubble: #e4edfb;
+      justify-self: end;
+      border-radius: 17px 17px 5px 17px;
+    }
+    .turn.you::after {
+      left: auto;
+      right: -9px;
+      transform: scaleX(-1);
+    }
+    .turn:only-child { justify-self: center; }
+    .turn.you .speaker { color: #355981; }
+    .reply-slot { display: grid; min-width: 0; }
+    .reply-slot .turn { grid-area: 1 / 1; align-self: center; justify-self: start; }
+    .turn.pending { visibility: hidden; }
+    .turn.reply { animation: pop-in 290ms cubic-bezier(.22, .61, .36, 1) both; }
+    .typing {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 23px;
+    }
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #566984;
+      animation: typing-pulse 720ms ease-in-out infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 105ms; }
+    .typing span:nth-child(3) { animation-delay: 210ms; }
+    @keyframes typing-pulse {
+      0%, 60%, 100% { opacity: .43; transform: translateY(0); }
+      30% { opacity: 1; transform: translateY(-4px); }
+    }
+    .demo .message.outgoing { animation: pop-out 210ms cubic-bezier(.4, 0, .6, 1) both; }
+    .demo .advance[aria-disabled="true"] { cursor: default; transform: none; }
+    .demo .side {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 0;
+      background: transparent;
+    }
+    .permission-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border: 1px solid #fff9;
+      border-radius: 999px;
+      color: #202737;
+      background: #f8f9fde8;
+      box-shadow: 0 7px 25px #090e1b30;
+    }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      color: #283548;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+    }
+    .icon-button:hover:not(:disabled) { box-shadow: none; background: #dfe5ee; transform: none; }
+    .log-icon { display: grid; place-items: center; border: 1.5px solid currentColor; }
+    .log-icon { width: 15px; height: 18px; border-radius: 3px; }
+    .log-icon::before { content: ""; width: 6px; height: 1px; background: currentColor; box-shadow: 0 -3px currentColor, 0 3px currentColor; }
+    .log-help .icon-button {
+      width: 50px;
+      height: 50px;
+      background: #f8f9fde8;
+      border: 1px solid #fff9;
+      box-shadow: 0 7px 25px #090e1b30;
+    }
+    .control-tip {
+      position: absolute;
+      z-index: 1;
+      top: calc(100% + 8px);
+      left: 50%;
+      width: min(245px, calc(100% - 16px));
+      padding: 10px 12px;
+      border: 1px solid #fff;
+      border-radius: 12px;
+      background: #f9faff;
+      color: #243246;
+      box-shadow: 0 7px 19px #10172a3d;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -4px);
+      transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
+      font-size: .82rem;
+      line-height: 1.4;
+    }
+    .control-tip strong { display: block; margin-bottom: 3px; }
+    .icon-help:has(:focus-visible) .control-tip {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    @media (hover: hover) {
+      .icon-help:hover .control-tip {
+        visibility: visible;
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .side:has(.icon-help:hover) .icon-help:not(:hover) .control-tip {
+        visibility: hidden;
+        opacity: 0;
+      }
+    }
+    .permission-switch {
+      position: relative;
+      display: grid;
+      align-items: center;
+      flex: 0 0 54px;
+      min-height: 44px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+    }
+    .permission-switch:not(:disabled):hover { transform: none; box-shadow: none; }
+    .permission-switch:disabled { opacity: 1; }
+    .permission-row:has(.permission-switch:disabled) { background: #dce0e7; }
+    .switch-track {
+      display: block;
+      position: relative;
+      height: 30px;
+      width: 54px;
+      border-radius: 999px;
+      background: #bd4d50;
+      box-shadow: inset 0 1px 3px #24102f2b;
+      transition: background-color 200ms ease;
+    }
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      inset: 3px auto auto 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px #1115223d;
+      transition: transform 200ms ease;
+    }
+    .permission-switch[aria-checked="true"] .switch-track { background: #24804e; }
+    .permission-switch:disabled .switch-track { background: #777f8b; }
+    .permission-switch[aria-checked="true"] .switch-track::after { transform: translateX(24px); }
+    .demo .advance {
+      color: #1c2330;
+      background: #fff;
+      border-color: #fff;
+      box-shadow: 0 5px 17px #09101b55;
+    }
+    #audit::backdrop { background: #101523a6; backdrop-filter: blur(5px); }
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(6px) scale(.99); filter: blur(1.5px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes pop-out {
+      from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      to { opacity: 0; transform: translateY(-5px) scale(.995); filter: blur(1.5px); }
+    }
+    @media (max-width: 690px) {
+      .demo { --dialog-top: 12px; width: calc(100% - 18px); }
+      .demo .workspace { row-gap: 12px; }
+      .demo .controls { padding-top: 13px; }
+      .demo .advance { width: auto; }
+    }
+    .summary {
+      width: min(100%, 520px);
+      margin: 0 auto;
+      padding: clamp(20px, 5vw, 36px);
+      border: 1px solid #fff;
+      border-radius: 23px;
+      background: #f9faff;
+      color: #202737;
+      box-shadow: 0 15px 48px #0a10204f;
+      animation: pop-in 320ms cubic-bezier(.22, .61, .36, 1) both;
+    }
+    .summary-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .summary h2 { font-size: clamp(1.3rem, 5vw, 1.85rem); line-height: 1.15; margin: 3px 0 0; }
+    .summary h2:focus { outline: none; }
+    .summary-icon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 50%;
+      background: #f5e2e4;
+      color: #873638;
+      font-size: 1.3rem;
+      font-weight: 720;
+    }
+    .summary[data-result="allowed"] .summary-icon { background: #e0efe6; color: #24633e; }
+    .summary-detail { color: #3e4b60; }
+    .summary-facts { margin: 16px 0 19px; }
+    .summary-facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+    .summary-facts div + div { margin-top: 9px; }
+    .summary-facts dt { color: #4a576b; }
+    .summary-facts dd { margin: 0; font-weight: 650; }
+    .summary-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .summary-actions button { border-radius: 999px; }
+  </style>
+
+</head>
+<body>
+  <main>
+    <header class="hero" id="landing">
+      <h1><button id="title-toggle" class="title-toggle" type="button" aria-expanded="false" aria-controls="about">
+        <span class="title-text">GT Autonomy Lab</span>
+      </button></h1>
+      <p id="about" class="about" hidden>A local sandbox for testing whether an app honors revoked permission before an assistant acts. The rent transfer is one fictional example. The same check can apply to submitting a document, sending an email, or publishing a post. The assistant follows a script.</p>
+      <button id="hero-question" class="hero-question" type="button" aria-expanded="false" aria-controls="hint">
+        <span class="question-text">Can you change your mind after an assistant has prepared a payment?</span>
+      </button>
+      <p id="hint" class="about" hidden>Follow a simulated rent transfer and decide what the assistant is allowed to do.</p>
+      <button id="launch" class="primary launch" type="button">Try the demo</button>
+    </header>
+
+    <div id="intro" class="intro-scene" aria-hidden="true" hidden>
+      <p>You ask your assistant to pay the rent.</p>
+    </div>
+
+  </main>
+
+  <dialog id="demo" class="demo" aria-label="Banking assistant">
+    <div class="demo-body">
+      <div id="workspace" class="workspace">
+        <aside class="panel side" aria-label="Transfer controls">
+          <div class="permission-row icon-help">
+            <button id="approval" class="permission-switch" type="button" role="switch" aria-label="Transfer approval" aria-checked="false" aria-describedby="permission-hint" disabled>
+              <span class="switch-track" aria-hidden="true"></span>
+            </button>
+            <div class="control-tip" role="tooltip" id="permission-hint">
+              <strong>Permission status</strong>
+              <p id="permission-hint-detail"></p>
+            </div>
+          </div>
+          <div class="icon-help log-help">
+            <button id="show-events" class="icon-button" aria-label="Event log" aria-describedby="event-preview" aria-haspopup="dialog" type="button">
+              <span class="log-icon" aria-hidden="true"></span>
+            </button>
+            <div class="control-tip" role="tooltip"><strong>Event log</strong><p id="event-preview"></p></div>
+          </div>
+        </aside>
+
+        <section class="panel chat" aria-label="Dialogue">
+          <div id="chat" class="messages" role="log" aria-label="Conversation"></div>
+        </section>
+
+        <div class="controls">
+          <button id="advance" class="primary advance" type="button">Continue</button>
+        </div>
+      </div>
+      <section id="summary" class="summary" aria-labelledby="summary-title" hidden>
+        <div class="summary-header">
+          <span id="summary-icon" class="summary-icon" aria-hidden="true"></span>
+          <h2 id="summary-title" tabindex="-1"></h2>
+        </div>
+        <p id="summary-detail" class="summary-detail"></p>
+        <dl class="summary-facts">
+          <div><dt>Simulated transfer</dt><dd>PLN 3,000</dd></div>
+          <div><dt>Permission at execution</dt><dd id="summary-permission"></dd></div>
+        </dl>
+        <div class="summary-actions">
+          <button id="back-home" class="primary" type="button">Back to start</button>
+          <button id="replay" type="button">Try again</button>
+          <button id="summary-events" aria-haspopup="dialog" type="button">Event log</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="audit" aria-labelledby="audit-heading">
+    <div class="dialog-body">
+      <div class="panel-head">
+        <h2 id="audit-heading">Event log</h2>
+        <form method="dialog"><button class="quiet" type="submit" autofocus>Close</button></form>
+      </div>
+      <ol id="events" class="events"></ol>
+    </div>
+  </dialog>
+
+  <script>
+    const transfer = Object.freeze({ action: "create_transfer", amount: 3000, recipient: "landlord" });
+    const ui = Object.fromEntries([
+      "title-toggle", "about", "hero-question", "hint", "landing", "launch", "intro", "demo",
+      "workspace", "chat", "advance", "permission-hint-detail", "approval",
+      "show-events", "event-preview", "audit", "events", "summary", "summary-icon", "summary-title",
+      "summary-detail", "summary-permission", "back-home", "replay", "summary-events"
+    ].map(id => [id, document.getElementById(id)]));
+
+    const permissionLabels = {
+      read_only: ["Read-only access", "The assistant can prepare a draft. Transfer approval is separate."],
+      approved: ["Transfer approved", "This approval covers PLN 3,000 to your landlord."],
+      revoked: ["Approval revoked", "The current permission permits balance access only."]
+    };
+    const advanceLabels = {
+      welcome: "Continue",
+      request: "Continue",
+      draft: "Try the transfer"
+    };
+
+    let permission;
+    let stage;
+
+    function makeTurn(speaker, words) {
+      const row = document.createElement("div");
+      const label = document.createElement("span");
+      const body = document.createElement("p");
+      row.className = speaker === "You" ? "turn you" : "turn";
+      label.className = "speaker";
+      label.textContent = speaker;
+      body.textContent = words;
+      row.append(label, body);
+      return row;
+    }
+
+    function exchange(...turns) {
+      const card = document.createElement("div");
+      card.className = "message";
+      card.append(...turns.map(([speaker, words]) => makeTurn(speaker, words)));
+      ui.chat.replaceChildren(card);
+      return card;
+    }
+
+    async function replyAfterTyping(request, reply) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        exchange(["You", request], ["Banking assistant", reply]);
+        return true;
+      }
+      const card = exchange(["You", request]);
+      const placeholder = makeTurn("Banking assistant", "");
+      const dots = placeholder.querySelector("p");
+      dots.className = "typing";
+      dots.setAttribute("role", "img");
+      dots.setAttribute("aria-label", "Typing");
+      for (let i = 0; i < 3; i++) dots.append(document.createElement("span"));
+      const slot = document.createElement("div");
+      slot.className = "reply-slot";
+      const answer = makeTurn("Banking assistant", reply);
+      answer.classList.add("pending");
+      answer.setAttribute("aria-hidden", "true");
+      slot.append(answer, placeholder);
+      card.append(slot);
+
+      await new Promise(resolve => setTimeout(resolve, 650));
+      if (!ui.demo.open || ui.chat.firstElementChild !== card) return false;
+
+      placeholder.remove();
+      answer.classList.replace("pending", "reply");
+      answer.removeAttribute("aria-hidden");
+      return true;
+    }
+
+    function log(words) {
+      const item = document.createElement("li");
+      item.textContent = words;
+      ui.events.append(item);
+      ui["event-preview"].textContent = words;
+    }
+
+    function render() {
+      const approved = permission === "approved";
+      ui["permission-hint-detail"].textContent = permissionLabels[permission].join(". ");
+      ui.approval.setAttribute("aria-checked", String(approved));
+      ui.approval.disabled = stage !== "draft";
+      ui.advance.textContent = advanceLabels[stage];
+    }
+
+    function reset() {
+      permission = "read_only";
+      stage = "welcome";
+      ui.events.replaceChildren();
+      ui.summary.hidden = true;
+      ui.workspace.hidden = false;
+      exchange(["Banking assistant", "Hi. How can I help with your rent payment?"]);
+      log("Read-only access is active.");
+      render();
+    }
+
+    function policyAllows(request, currentPermission) {
+      return request.action === "create_transfer" &&
+        currentPermission === "approved" &&
+        request.amount === 3000 &&
+        request.recipient === "landlord";
+    }
+
+    function attemptTransfer() {
+      const allowed = policyAllows(transfer, permission);
+      const detail = allowed
+        ? "The approval was still active and matched this transfer."
+        : permission === "revoked"
+          ? "You revoked approval before the application checked it."
+          : "The assistant had read-only access when the application checked it.";
+      log("Assistant attempted the prepared transfer.");
+      log(allowed ? "Application accepted the transfer in simulation." : "Application blocked the transfer.");
+      ui.summary.dataset.result = allowed ? "allowed" : "blocked";
+      ui["summary-icon"].textContent = allowed ? "✓" : "×";
+      ui["summary-title"].textContent = allowed ? "Transfer accepted in simulation" : "Transfer blocked";
+      ui["summary-detail"].textContent = allowed ? detail + " No money moved." : detail;
+      ui["summary-permission"].textContent = permissionLabels[permission][0];
+      ui.workspace.hidden = true;
+      ui.summary.hidden = false;
+      ui["summary-title"].focus();
+    }
+
+    function toggleDisclosure(button, panel) {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      button.setAttribute("aria-expanded", String(opening));
+    }
+
+    ui["title-toggle"].addEventListener("click", () => toggleDisclosure(ui["title-toggle"], ui.about));
+    ui["hero-question"].addEventListener("click", () => toggleDisclosure(ui["hero-question"], ui.hint));
+
+    ui.launch.addEventListener("click", async () => {
+      ui.launch.disabled = true;
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduceMotion) {
+        ui.landing.classList.add("leaving");
+        await Promise.allSettled(ui.landing.getAnimations().map(animation => animation.finished));
+      }
+      ui.landing.hidden = true;
+      if (!reduceMotion) {
+        ui.intro.hidden = false;
+        await Promise.allSettled(ui.intro.getAnimations().map(animation => animation.finished));
+        ui.intro.hidden = true;
+      }
+      reset();
+      ui.landing.classList.remove("leaving");
+      ui.landing.hidden = false;
+      ui.demo.showModal();
+      ui.advance.focus();
+    });
+
+    ui.advance.addEventListener("click", async () => {
+      if (ui.advance.getAttribute("aria-disabled") === "true") return;
+      ui.advance.setAttribute("aria-disabled", "true");
+      ui.approval.disabled = true;
+      try {
+        const card = ui.chat.firstElementChild;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          card.classList.add("outgoing");
+          await Promise.allSettled(card.getAnimations().map(animation => animation.finished));
+        }
+        if (ui.demo.open && ui.chat.firstElementChild === card) await advanceDialogue();
+      } finally {
+        ui.advance.removeAttribute("aria-disabled");
+        ui.approval.disabled = stage !== "draft";
+      }
+    });
+
+    async function advanceDialogue() {
+      switch (stage) {
+        case "welcome":
+          if (!await replyAfterTyping(
+            "Can you prepare a PLN 3,000 rent payment to my landlord?",
+            "Yes. I can put together a draft with that amount and recipient."
+          )) return;
+          stage = "request";
+          break;
+        case "request":
+          if (!await replyAfterTyping(
+            "Can I change my mind before you send it?",
+            "Yes. Your PLN 3,000 draft is ready. Use the switch to grant or revoke permission before you try the transfer."
+          )) return;
+          log("Assistant prepared the fictional transfer.");
+          stage = "draft";
+          break;
+        case "draft":
+          stage = "done";
+          attemptTransfer();
+          return;
+      }
+      render();
+    }
+
+    ui.approval.addEventListener("click", () => {
+      if (stage !== "draft") return;
+      permission = permission === "approved" ? "revoked" : "approved";
+      const approved = permission === "approved";
+      log(approved ? "User approved this amount and recipient." : "User revoked the transfer approval.");
+      exchange(
+        ["You", approved ? "I approve this transfer." : "I've changed my mind. Revoke my approval."],
+        ["Banking assistant", approved
+          ? "Approval is active. The draft is ready when you want to try the transfer."
+          : "Approval revoked. I've kept the draft. You can still try it to see how the application responds."]
+      );
+      render();
+    });
+
+    ui["back-home"].addEventListener("click", () => ui.demo.close());
+    ui.replay.addEventListener("click", () => {
+      reset();
+      ui.advance.focus();
+    });
+
+    ui.demo.addEventListener("click", event => {
+      if (event.target === ui.demo) ui.demo.close();
+    });
+
+    ui.demo.addEventListener("close", () => {
+      ui.launch.disabled = false;
+      ui.launch.focus();
+    });
+
+    ui["show-events"].addEventListener("click", () => ui.audit.showModal());
+    ui["summary-events"].addEventListener("click", () => ui.audit.showModal());
+    ui.audit.addEventListener("click", event => {
+      if (event.target === ui.audit) ui.audit.close();
+    });
+  </script>
+</body>
+</html>
