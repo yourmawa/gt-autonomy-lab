@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "gt_autonomy",
+  "front_man": "autonomy_guide",
+  "available": false,
+  "reason": "Static simulation; no remote MCP service."
+}

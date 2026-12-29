@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "gt_autonomy",
+      "front_man": "autonomy_guide",
+      "aliases": [
+        "gt_autonomy",
+        "autonomy_guide"
+      ],
+      "url": "gt_autonomy"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

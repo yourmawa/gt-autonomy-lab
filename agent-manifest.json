@@ -1,0 +1,12 @@
+{
+  "brand":"GT Autonomy Lab — Capability without authority",
+  "networks":[{"name":"gt_autonomy","front_man":"autonomy_guide","hocon":"./gt_autonomy.network.json","description":"Explore a fictional rent transfer with revocable, scope-bound human permission and a deterministic execution check.","sample_queries":["What is the current transfer draft and permission?","Try the simulated rent transfer.","Can a colleague grant permission on my behalf?"]}],
+  "llm_router":{"base_url":"browser://mock","mock":true,"byok_router":"https://api.otari.ai/api/v1"},
+  "allowed_peers":[],
+  "peer_policy":{"mode":"closed","deny_origins":[],"note":"No outbound peers are authorized. No private context or remote writes."},
+  "agent_mcp":{"protocol":"nsdeploy-agent-mcp/v1","network":"gt_autonomy","front_man":"autonomy_guide","available":false,"reason":"Static simulation; no remote MCP service."},
+  "theme":{"primary":"#292b30"},
+  "linking":{"protocol":"nsdeploy-link/v1","exports":[{"network":"gt_autonomy","front_man":"autonomy_guide","aliases":["gt_autonomy","autonomy_guide"],"url":"gt_autonomy"}],"imports":[],"link_updates":{"mode":"browser-local"}},
+  "deployment":{"mode":"static","self_contained_runtime":true,"browser_mock":true,"direct_byok":true,"direct_mcp_requires_cors":true,"public_mcp_facade":false},
+  "actions":{"version":1,"module":"./site-actions.js","bridge":"./bridge/action-bridge.html","agentTools":["get_lab_state","attempt_transfer"],"effects":{"read":["get_lab_state"],"irreversible":["attempt_transfer"]}}
+}

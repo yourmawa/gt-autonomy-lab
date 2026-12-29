@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "gt_autonomy"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
