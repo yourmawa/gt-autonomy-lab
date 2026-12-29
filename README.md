@@ -47,7 +47,23 @@ Use the official upstream [checker](https://github.com/cognizant-ai-labs/agentic
 node /path/to/agentic-web/conformance/check_site.mjs http://127.0.0.1:8081/ --local-site --scripted-only --show-browser
 ```
 
-The scripted-only development check skips the real model request; it is not the final judging check. On 29 December 2026 the project owner ran the official checker on their Mac against the preceding integrated page: overall PASS, including P1/P3/P4/P5/P6. The expected local HTTP warning was present and P2 real-model testing was skipped. The new guided flow does not change the network or permission implementation; rerun the checker after applying this UI change. The guided transition is covered by controller tests; browser verification of this new flow is pending. The integrated browser smoke test (`python3 tests/browser-smoke.py` with Playwright/Chrome installed and preview server on port 8083) is provided, but Chromium was unavailable in the preparation environment. A full Stage 1 pass, live provider/CORS and cross-site peer/MCP composition remain unverified. Peer policy is closed; no external actions/shared context are enabled.
+### 29 December 2026 — final local conformance: PASS (scripted-only)
+
+The project owner ran the official checker on their Mac against the updated preview, after restoring the original guided design, centering the landing and integrating the demo-to-network transition. The terminal report was supplied by the owner. The tested implementation was saved in commit [`8db49e3`](https://github.com/yourmawa/gt-autonomy-lab/commit/8db49e3f3a65ffea130754026c90225b92868f7e).
+
+| Checks | Outcome |
+|---|---|
+| S1; M1–M5; L1; N1–N12; F1; R1 | PASS — 21 file/metadata checks |
+| S2 | WARN — loopback HTTP; production requires HTTPS |
+| P1, P3–P6 | PASS — 5 browser checks |
+| P2 | INFO — real-model request skipped by `--scripted-only` |
+| **Overall** | **PASS** |
+
+The checker intercepted nine model requests and exercised both agents. The specialist invoked `website_get_lab_state`, then requested `website_attempt_transfer` (PLN 3,000, fictional landlord). A separate human confirmation appeared before the action; the checker refused and the operation did not execute. The stand-in key went only to the declared Otari router; no site key was supplied.
+
+Independent desktop Chrome checks on the owner's Mac also verified the centered landing, guided exit, audit log, revoke-before-confirm blocking, and transition into a read-only agent network with no inherited approval. Delegated reading succeeded. The local automated suite passed 25/25 tests, including deterministic authorization, runtime delegation, fake model transport and guided-controller behavior. The historical guided page remains byte-identical to the original. The separate Python browser smoke suite is provided but was not run in the preparation environment because Chromium was unavailable there.
+
+**Scope and remaining verification:** This is a local development PASS, not organizer acceptance or a final judging result. A real provider model request, public HTTPS deployment, production CORS, public-site availability through judging, and cross-site peer/MCP composition have not been verified. The peer policy is closed; no external actions/shared context are enabled. No paid inference call, deployment or submission was performed. Before submission, rerun the current official checker against the exact public URL and verify the live model path with a deliberately selected, budget-limited key.
 
 Upstream runtime and network compiler/checker snapshot: [agentic-web commit tree c1083748806d7c1d84fea06e85142630c39f73cb](https://github.com/cognizant-ai-labs/agentic-web/tree/c1083748806d7c1d84fea06e85142630c39f73cb), Profile 0.3. Upstream license is retained in runtime/LICENSE.txt and the original local server is from that upstream project.
 
