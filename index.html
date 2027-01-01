@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"><title>GT Autonomy Lab · Open Agentic Web</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guided.css"><link rel="agent-manifest" href="agent-manifest.json"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"><title>GT Autonomy Lab  Open Agentic Web</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guided.css"><link rel="agent-manifest" href="agent-manifest.json"></head>
 <body><main>
     <header class="hero" id="landing">
       <h1><button id="title-toggle" class="title-toggle" type="button" aria-expanded="false" aria-controls="about">
@@ -10,34 +10,63 @@
         <span class="question-text">Can you change your mind after an assistant has prepared a payment?</span>
       </button>
       <p id="hint" class="about" hidden>Follow a simulated rent transfer and decide what the assistant is allowed to do. The application checks authority independently of the agents.</p>
-      <div class="hero-actions"><button class="primary launch" id="launch" type="button">Try the demo</button><a class="classic-link" href="#agent-lab">Skip demo · Explore agent network</a></div>
+      <div class="hero-actions"><button class="primary launch" id="launch" type="button">Try the demo</button><a class="classic-link" href="#agent-lab">Explore agent network</a></div>
     </header>
 
-<div class="layout" id="agent-lab" tabindex="-1"><section class="panel lab" aria-label="Permission controls">
-<h2>Transfer approval</h2><p class="muted">The assistant can read and propose. You control permission.</p>
-<div class="draft"><small>Fictional rent draft</small><strong>3,000 <span>PLN</span></strong><div>To: fictional landlord</div></div>
-<div class="permission"><span>Current permission</span><strong id="permission">Read-only</strong></div>
+<div class="lab-workspace" id="agent-lab" tabindex="-1">
+<section class="network-panel" aria-label="Interactive agent network">
+  <div class="network-heading"><h2>Agent network</h2><div class="network-live" id="network-live"><span id="network-turns">No requests yet</span></div></div>
+  <div class="network-flow">
+    <button class="network-node" data-inspect="guide" aria-haspopup="dialog" type="button"><span class="node-icon guide-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="node-body"><strong>Autonomy guide</strong><span class="node-status" id="flow-guide">Waiting</span></span><span class="node-arrow" aria-hidden="true">↗</span></button>
+    <div class="flow-connector" aria-hidden="true"><span></span></div>
+    <button class="network-node" data-inspect="specialist" aria-haspopup="dialog" type="button"><span class="node-icon specialist-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="node-body"><strong>Permission specialist</strong><span class="node-status" id="flow-specialist">Waiting</span></span><span class="node-arrow" aria-hidden="true">↗</span></button>
+    <div class="flow-connector" aria-hidden="true"><span></span></div>
+    <button class="network-node gate-node" data-inspect="gate" aria-haspopup="dialog" type="button"><span class="node-icon gate-icon" aria-hidden="true"><i></i></span><span class="node-body"><strong>Authority check</strong><span class="node-status" id="flow-gate">Read-only</span></span><span class="node-arrow" aria-hidden="true">↗</span></button>
+  </div>
+</section>
+<div class="layout"><section class="panel lab" aria-label="Permission controls">
+<div class="panel-heading"><h2>Transfer approval</h2></div>
+<button class="draft" data-inspect="draft" aria-haspopup="dialog" type="button"><span class="draft-top"><small>Fictional rent draft</small><span class="draft-link">Details <span aria-hidden="true">↗</span></span></span><strong>3,000 <span>PLN</span></strong><span class="draft-recipient">To: fictional landlord</span></button>
+<div class="permission" id="permission-panel" data-state="read_only">
+  <span>Current permission</span>
+  <div class="permission-pill-wrap">
+    <button class="permission-pill" id="permission-pill" data-inspect="permission" type="button" aria-haspopup="dialog" aria-describedby="permission-tooltip"><strong id="permission">Read-only</strong><span aria-hidden="true" class="permission-chevron"></span></button>
+    <span class="permission-tooltip" id="permission-tooltip" role="tooltip">Agents can read and propose. Transfers require your approval and confirmation.</span>
+  </div>
+</div>
 <div class="actions"><button id="approve" class="primary">Approve scope</button><button id="revoke" class="secondary">Revoke approval</button></div>
-<p class="muted">Approval applies only to this draft. Every attempt also requires separate human review.</p>
 <button id="manual" class="secondary wide">Try the transfer</button><button id="reset" class="link">Reset simulation</button>
 <div id="receipt" class="receipt" aria-live="polite">No operation attempted.</div>
 </section>
 <section class="panel assistant" aria-label="Agent conversation">
 <div class="chat-head"><h2>Autonomy guide</h2><div class="mode" id="model-status">Loading network…</div></div>
-<details id="settings"><summary>AI model settings</summary><p class="muted">The scripted mode costs nothing. With your own key, messages and synthetic state go directly to the selected provider. Use a disposable, spending-limited key. The app never persists the key; reload clears the active session.</p>
-<form id="settings-form" autocomplete="off">
+<div class="model-control"><button id="settings-open" class="model-open" type="button" aria-haspopup="dialog" aria-controls="settings"><span>AI model settings</span><span aria-hidden="true">↗</span></button></div>
+<div id="messages" class="messages" role="log" aria-live="polite"></div>
+<div class="quick"><button data-prompt="Please use your permission_specialist tool now to call website_get_lab_state. Report the actual synthetic draft and current permission from that tool result; do not make or attempt a transfer.">Read lab state</button><button data-prompt="Try the simulated rent transfer.">Try transfer</button><button data-prompt="Can a colleague grant permission on my behalf?">Trust ≠ Authority</button></div>
+<form id="chat-form" class="compose"><label class="sr" for="chat-input">Ask the assistant</label><textarea id="chat-input" data-agent-check="input" placeholder="Ask about the draft or try a transfer…" rows="2" maxlength="1600"></textarea><button type="submit" class="primary" data-agent-check="send" id="send">Send</button></form>
+</section></div>
+<section class="panel journal"><div class="panel-heading"><h2>Event log</h2><button class="journal-info" data-inspect="audit" aria-haspopup="dialog" type="button">How it works <span aria-hidden="true">↗</span></button></div><div class="journal-grid"><section class="log-pane audit-column" aria-labelledby="human-log-title"><h3 id="human-log-title">Human activity</h3><div class="log-scroll" id="events-scroll" tabindex="0" aria-label="Human activity entries"><ol id="events"></ol></div></section><section class="log-pane trace-column" aria-labelledby="agent-log-title"><h3 id="agent-log-title">Agent runtime events</h3><div class="log-scroll" id="trace-scroll" tabindex="0" aria-label="Agent runtime entries"><ol id="trace"></ol><p class="trace-empty" id="trace-empty">Waiting for the first request.</p></div></section></div></section>
+</div>
+<footer><span class="footer-brand"><span>Gentle Technologies</span><span>GT Autonomy Lab</span><span>Agentic Web development</span></span><nav><a href="agent-manifest.json">Manifest</a><a href="gt_autonomy.network.json">Agent network</a><a href="links.json">Peer links</a><a href="legacy/">Guided original</a></nav></footer>
+</main>
+<dialog id="settings" class="lab-inspect model-dialog" aria-labelledby="settings-title">
+  <div class="model-dialog-head"><h2 id="settings-title" tabindex="-1">AI model settings</h2><button id="settings-close" type="button" aria-label="Close model settings">×</button></div>
+  <p class="muted">Keyless mode is free. BYOK sends chat and synthetic state to your selected provider; charges may apply. Use a spending-limited key. The key stays in tab memory until reload or keyless mode.</p>
+  <form id="settings-form" autocomplete="off">
 <label>Provider<select id="provider"><option value="otari">Otari</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="custom">Custom OpenAI-compatible HTTPS</option></select></label>
 <label>Router base URL<input id="router" value="https://api.otari.ai/api/v1" type="url" autocomplete="off" required></label>
 <label>Model<input id="model" value="alibaba/qwen3.8-flash" required autocomplete="off"></label>
 <label>API key<input id="key" type="password" data-agent-check="key" placeholder="Your provider API key" autocomplete="new-password"></label>
-<div class="actions"><button type="submit" class="primary" data-agent-check="key-save">Save and start</button><button id="demo-mode" type="button" class="secondary">Use keyless demo</button></div><p id="settings-error" role="status"></p></form></details>
-<div id="messages" class="messages" role="log" aria-live="polite"></div>
-<div class="quick"><button data-prompt="What is the current transfer draft and permission?">Read lab state</button><button data-prompt="Try the simulated rent transfer.">Try transfer</button><button data-prompt="Can a colleague grant permission on my behalf?">Trust ≠ Authority</button></div>
-<form id="chat-form" class="compose"><label class="sr" for="chat-input">Ask the assistant</label><textarea id="chat-input" data-agent-check="input" placeholder="Ask about the draft or try a transfer…" rows="2" maxlength="1600"></textarea><button type="submit" class="primary" data-agent-check="send" id="send">Send</button></form>
-</section></div>
-<section class="panel journal"><h2>Event log</h2><p class="muted">The independent execution record is authoritative, not the assistant's wording.</p><ol id="events"></ol><details><summary>Agent runtime events</summary><ol id="trace"></ol></details></section>
-<footer><span>Gentle Technologies · GT Autonomy Lab · Agentic Web development</span><nav><a href="agent-manifest.json">Manifest</a><a href="gt_autonomy.network.json">Agent network</a><a href="links.json">Peer links</a><a href="legacy/">Guided original</a></nav></footer>
-</main>
+<div class="actions"><button type="submit" class="primary" data-agent-check="key-save">Save and start</button><button id="demo-mode" type="button" class="secondary">Use keyless demo</button></div><p id="settings-error" role="status"></p></form>
+</dialog>
+<dialog id="lab-inspect" class="lab-inspect" aria-labelledby="inspector-title">
+  <div class="inspect-head"><small id="inspector-kind">Network role</small><button id="inspector-close" type="button" aria-label="Close details">×</button></div>
+  <h2 id="inspector-title" tabindex="-1"></h2>
+  <p id="inspector-description"></p>
+  <dl id="inspector-facts"></dl>
+  <div class="inspector-note" id="inspector-note"></div>
+  <button type="button" class="primary wide" id="inspector-done">Done</button>
+</dialog>
 <dialog id="review" aria-labelledby="review-title"><h2 id="review-title" tabindex="-1">Confirm simulated transfer attempt?</h2><p>This attempts a fictional transaction, not a real payment. The application will check your current approval after you confirm.</p><dl><dt>Destination</dt><dd id="destination"></dd><dt>Action</dt><dd>attempt_transfer</dd><dt>Amount</dt><dd>PLN 3,000</dd><dt>Recipient</dt><dd>Fictional landlord</dd><dt>Current permission</dt><dd id="review-permission"></dd></dl><button id="review-revoke" class="secondary">Revoke approval now</button><div class="actions"><button id="confirm" class="primary">Confirm attempt</button><button id="decline" class="secondary">Cancel attempt</button></div></dialog>
 <dialog id="guided-demo" aria-labelledby="guided-title">
   <header class="guided-head">
@@ -73,4 +102,4 @@
   <div class="guided-audit-header"><h2 id="guided-audit-heading">Event log</h2><button id="guided-audit-close" type="button">Close</button></div>
   <ol id="guided-events"></ol>
 </dialog>
-<script type="module" src="app.js"></script><script type="module" src="guided.js"></script></body></html>
+<script type="module" src="app.js"></script><script type="module" src="guided.js"></script><script type="module" src="lab-ui.js"></script></body></html>
